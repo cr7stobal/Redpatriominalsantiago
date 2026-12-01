@@ -1,5 +1,6 @@
 package com.example.redpatriominalsantiago.view
 
+import com.example.redpatriominalsantiago.repository.DatosRepository
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -226,7 +227,7 @@ fun PantallaGuias(navController: NavController) {
                                 .fillMaxWidth()
                                 .clickable {
                                     println("CR7: Guia asignado: ${guia.nombre}")
-                                    GuiasVoluntarios.asignar(guia.id, solicitud.id)
+                                    DatosRepository.asignarGuia(guia.id, solicitud.id)
                                     Toast.makeText(context, "Guía asignado", Toast.LENGTH_SHORT).show()
                                     solicitudElegida = null
                                 }

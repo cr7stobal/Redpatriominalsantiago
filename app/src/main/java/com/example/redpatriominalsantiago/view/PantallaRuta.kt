@@ -1,5 +1,6 @@
 package com.example.redpatriominalsantiago.view
 
+import com.example.redpatriominalsantiago.repository.DatosRepository
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -95,7 +96,7 @@ fun PantallaRuta(navController: NavController, id: Int) {
             Toast.makeText(context, "Agrega al menos 2 paradas", Toast.LENGTH_SHORT).show()
             println("CR7: No se pudo guardar la ruta, faltan paradas")
         } else {
-            RutasGuardadas.guardar(id, nombre, paradas.toList(), guia)
+            DatosRepository.guardarRuta(id, nombre, paradas.toList(), guia)
             if (id == 0) MiRuta.lugares.clear()
             Toast.makeText(context, "Ruta guardada", Toast.LENGTH_SHORT).show()
             println("CR7: Ruta guardada: $nombre")

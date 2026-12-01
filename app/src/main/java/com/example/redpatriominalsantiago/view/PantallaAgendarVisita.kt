@@ -1,5 +1,6 @@
 package com.example.redpatriominalsantiago.view
 
+import com.example.redpatriominalsantiago.repository.DatosRepository
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -334,7 +335,7 @@ fun PantallaAgendarVisita(navController: NavController) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        SalidasAgendadas.agregar(
+                        DatosRepository.agendarSalida(
                             ruta?.nombre ?: "", establecimiento, fecha, hora,
                             estudiantes.toIntOrNull() ?: 0, nivel, accesibilidad, guia
                         )

@@ -1,5 +1,6 @@
 package com.example.redpatriominalsantiago.view
 
+import com.example.redpatriominalsantiago.repository.DatosRepository
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,11 +98,13 @@ fun PantallaPublicar(navController: NavController, tipoInicial: Int) {
         } else {
             if (tipo == 0) {
                 // el evento aparece en la agenda
-                eventosEjemplo.add(
+                // CAMBIO: tambien se guarda en el backend
+                DatosRepository.publicarEvento(
                     Evento(
                         fecha.trim(), partes[1], partes[2].uppercase(), titulo,
                         "${recinto.nombre} · ${recinto.comuna}", hora, "1,2 km"
-                    )
+                    ),
+                    recinto.id
                 )
             } else {
                 // el aviso aparece arriba de la agenda

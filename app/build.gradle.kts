@@ -60,4 +60,6 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     ksp(libs.androidx.room3.compiler)
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
 }

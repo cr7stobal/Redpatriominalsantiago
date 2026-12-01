@@ -23,6 +23,7 @@ class IniciarSesionViewModel(application: Application): AndroidViewModel(applica
     var pass by mutableStateOf("")
 
     var textoVisible by mutableStateOf(false)
+    var mensajeError by mutableStateOf("Credenciales incorrectas")
 
     // la "_" al principio es para saber que es privada
     private val _loginCorrecto = MutableStateFlow(false)
@@ -60,30 +61,50 @@ class IniciarSesionViewModel(application: Application): AndroidViewModel(applica
             return
         }
 
+        val correo = mail.trim().lowercase()
+
         viewModelScope.launch {
             textoVisible = false
             try {
-                val usuario = repository.usuarioLogin(mail, pass)
-
-                if (usuario != null){
-                    _loginCorrecto.value = true
-                    Sesion.guardar(getApplication<Application>(), usuario.nombre)
-                    println("CR7: Login OK")
-                    alTerminar()
+                // CAMBIO: primero pregunta al backend
+                val respuesta = repository.loginRemoto(correo, pass)
+                val usuario = respuesta.body()
+                if (respuesta.isSuccessful && usuario != null) {
+                    repository.guardarCopiaLocal(usuario.nombre, correo, pass)
+                    entrar(usuario.nombre, alTerminar)
+                    println("CR7: Login OK en el backend")
                 } else {
-                    // busca si el mail existe para saber que fallo
-                    val usuarioMail = repository.usuarioPorMail(mail)
-                    if (usuarioMail == null) {
-                        println("CR7: No pude ingresar, el mail esta mal o no existe")
-                    } else {
-                        println("CR7: No pude ingresar, la contrasena esta mal")
-                    }
+                    mensajeError = "Credenciales incorrectas"
                     textoVisible = true
+                    println("CR7: El backend rechazo el login (${respuesta.code()})")
                 }
-            } catch (e: Exception){
-                println("CR7: Error al iniciar sesion")
-                textoVisible = true
+            } catch (e: Exception) {
+                // CAMBIO: si no hay conexion con el backend, intenta con la copia de Room
+                println("CR7: Sin conexion con el backend, uso Room: ${e.message}")
+                loginLocal(correo, alTerminar)
             }
         }
+    }
+
+    private suspend fun loginLocal(correo: String, alTerminar: () -> Unit) {
+        try {
+            val usuario = repository.usuarioLogin(correo, pass)
+            if (usuario != null) {
+                entrar(usuario.nombre, alTerminar)
+                println("CR7: Login OK con Room (sin conexion)")
+            } else {
+                mensajeError = "Credenciales incorrectas (sin conexión al servidor)"
+                textoVisible = true
+            }
+        } catch (e: Exception) {
+            println("CR7: Error al iniciar sesion")
+            textoVisible = true
+        }
+    }
+
+    private fun entrar(nombre: String, alTerminar: () -> Unit) {
+        _loginCorrecto.value = true
+        Sesion.guardar(getApplication<Application>(), nombre)
+        alTerminar()
     }
 }

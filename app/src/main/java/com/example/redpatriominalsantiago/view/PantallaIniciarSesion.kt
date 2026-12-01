@@ -224,7 +224,7 @@ fun PantallaIniciarSesion(
         ) {
             if (iniciarSesionViewModel.textoVisible) {
                 Text(
-                    text = "Credenciales incorrectas",
+                    text = iniciarSesionViewModel.mensajeError,
                     color = Color.Red
                 )
             }

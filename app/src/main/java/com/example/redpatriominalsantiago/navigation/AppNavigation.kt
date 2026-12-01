@@ -1,7 +1,17 @@
 package com.example.redpatriominalsantiago.navigation
 
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import com.example.redpatriominalsantiago.repository.DatosRepository
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -29,6 +39,30 @@ import com.example.redpatriominalsantiago.view.PantallaSalidas
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+
+    // CAMBIO: desde Android 17 hay que pedir permiso para conectarse a la red local,
+    // porque el backend corre en el computador (10.0.2.2)
+    val contexto = LocalContext.current
+    var redLista by remember { mutableStateOf(false) }
+    val pedirPermisoRed = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        println("CR7: Permiso de red local concedido: $concedido")
+        redLista = true
+    }
+    LaunchedEffect(Unit) {
+        val permiso = "android.permission.ACCESS_LOCAL_NETWORK"
+        if (Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(contexto, permiso) != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirPermisoRed.launch(permiso)
+        } else {
+            redLista = true
+        }
+    }
+
+    // CAMBIO: con el permiso listo trae los datos del backend (si no responde, quedan los de ejemplo)
+    LaunchedEffect(redLista) {
+        if (redLista) DatosRepository.cargarTodo()
+    }
 
     val context = LocalContext.current
     // decide con que pantalla abre la app

@@ -59,15 +59,24 @@ class RegistroViewModel(application: Application): AndroidViewModel(application)
 
         mensaje = ""
 
-        val usuario = Usuario(0, nombre, mail, pass)
+        val correo = mail.trim().lowercase()
 
         viewModelScope.launch {
             try {
-                repository.usuarioAlmacenar(usuario)
-                println("CR7: Usuario Almacenado")
-                alTerminar()
+                // CAMBIO: el usuario se crea en el backend y despues se guarda una copia en Room
+                val respuesta = repository.registroRemoto(nombre.trim(), correo, pass)
+                if (respuesta.isSuccessful) {
+                    repository.guardarCopiaLocal(nombre.trim(), correo, pass)
+                    println("CR7: Usuario registrado en el backend y en Room")
+                    alTerminar()
+                } else if (respuesta.code() == 409) {
+                    mensaje = "Ese correo ya está registrado"
+                } else {
+                    mensaje = repository.mensajeDeError(respuesta)
+                }
             } catch (e: Exception){
-                println("CR7: Error al almacenar Usuario")
+                mensaje = "No se pudo conectar con el servidor"
+                println("CR7: Error al registrar, sin conexion: ${e.message}")
             }
         }
     }

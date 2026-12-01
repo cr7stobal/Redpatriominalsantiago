@@ -1,5 +1,7 @@
 package com.example.redpatriominalsantiago.model
 
+import androidx.compose.runtime.mutableStateListOf
+
 data class Lugar(
     val id: Int,
     val nombre: String,
@@ -15,7 +17,7 @@ data class Lugar(
 )
 
 // Lugares De Ejemplo Con Datos Ficticios
-val lugaresEjemplo = listOf(
+val lugaresEjemplo = mutableStateListOf(
     Lugar(
         id = 1,
         nombre = "Parroquia Santa Clara del Valle",

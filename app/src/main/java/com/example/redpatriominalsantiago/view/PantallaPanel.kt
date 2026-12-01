@@ -1,5 +1,6 @@
 package com.example.redpatriominalsantiago.view
 
+import com.example.redpatriominalsantiago.repository.DatosRepository
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -223,7 +224,7 @@ fun PantallaPanel(navController: NavController) {
                         OutlinedButton(
                             onClick = {
                                 println("CR7: Solicitud rechazada: ${sol.colegio}")
-                                SolicitudesVisita.cambiarEstado(sol.id, "Rechazada")
+                                DatosRepository.cambiarEstadoSolicitud(sol.id, "Rechazada")
                                 Toast.makeText(context, "Visita rechazada", Toast.LENGTH_SHORT).show()
                             },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Burdeo),
@@ -234,7 +235,7 @@ fun PantallaPanel(navController: NavController) {
                         Button(
                             onClick = {
                                 println("CR7: Solicitud aceptada: ${sol.colegio}")
-                                SolicitudesVisita.cambiarEstado(sol.id, "Aceptada")
+                                DatosRepository.cambiarEstadoSolicitud(sol.id, "Aceptada")
                                 Toast.makeText(context, "Visita aceptada", Toast.LENGTH_SHORT).show()
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Burdeo, contentColor = Color.White),
