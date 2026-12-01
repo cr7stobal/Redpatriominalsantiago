@@ -10,16 +10,21 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.view.PantallaAgenda
+import com.example.redpatriominalsantiago.view.PantallaAgendarVisita
 import com.example.redpatriominalsantiago.view.PantallaBuscar
 import com.example.redpatriominalsantiago.view.PantallaDetalle
 import com.example.redpatriominalsantiago.view.PantallaGps
+import com.example.redpatriominalsantiago.view.PantallaGuias
 import com.example.redpatriominalsantiago.view.PantallaIniciarSesion
 import com.example.redpatriominalsantiago.view.PantallaMapa
+import com.example.redpatriominalsantiago.view.PantallaPanel
 import com.example.redpatriominalsantiago.view.PantallaPerfil
 import com.example.redpatriominalsantiago.view.PantallaPrincipal
+import com.example.redpatriominalsantiago.view.PantallaPublicar
 import com.example.redpatriominalsantiago.view.PantallaRegistro
 import com.example.redpatriominalsantiago.view.PantallaRuta
 import com.example.redpatriominalsantiago.view.PantallaRutas
+import com.example.redpatriominalsantiago.view.PantallaSalidas
 
 @Composable
 fun AppNavigation() {
@@ -29,7 +34,10 @@ fun AppNavigation() {
     // decide con que pantalla abre la app
     val inicio = remember {
         Sesion.cargar(context)
-        if (Sesion.iniciada) Routes.MAPA else Routes.PRESENTACION
+        // CAMBIO: el encargado abre en su Panel, los demas en el Mapa
+        if (!Sesion.iniciada) Routes.PRESENTACION
+        else if (Sesion.tipo == Sesion.ENCARGADO) Routes.PANEL
+        else Routes.MAPA
     }
 
     NavHost(
@@ -61,5 +69,19 @@ fun AppNavigation() {
             PantallaRuta(navController, id)
         }
         composable(Routes.PERFIL) { PantallaPerfil(navController) }
+        // pantallas del flujo colegio
+        composable(Routes.SALIDAS) { PantallaSalidas(navController) }
+        composable(Routes.AGENDAR_VISITA) { PantallaAgendarVisita(navController) }
+        // CAMBIO: pantallas nuevas del flujo encargado de templo
+        composable(Routes.PANEL) { PantallaPanel(navController) }
+        composable(Routes.GUIAS) { PantallaGuias(navController) }
+        // RECIBE SI SE PUBLICA UN EVENTO (0) O UN AVISO (1)
+        composable(
+            route = Routes.PUBLICAR,
+            arguments = listOf(navArgument("tipo") { type = NavType.IntType })
+        ) { entrada ->
+            val tipo = entrada.arguments?.getInt("tipo") ?: 0
+            PantallaPublicar(navController, tipo)
+        }
     }
 }

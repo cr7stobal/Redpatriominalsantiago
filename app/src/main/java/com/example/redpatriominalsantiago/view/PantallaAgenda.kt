@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.redpatriominalsantiago.model.AvisoRed
 import com.example.redpatriominalsantiago.model.Evento
 import com.example.redpatriominalsantiago.model.eventosEjemplo
 import com.example.redpatriominalsantiago.navigation.Routes
@@ -101,7 +102,8 @@ fun PantallaAgenda(navController: NavController) {
             ) {
                 Icon(imageVector = Icons.Filled.Campaign, contentDescription = null, tint = Burdeo)
                 Text(
-                    text = "Aviso en tiempo real: Capilla San Rafael abrirá hoy en horario especial de 15:00 a 17:00.",
+                    // CAMBIO: el texto del aviso viene de AvisoRed, asi el encargado lo puede cambiar
+                    text = "Aviso en tiempo real: ${AvisoRed.texto}",
                     fontSize = 14.sp,
                     modifier = Modifier.padding(start = 12.dp)
                 )

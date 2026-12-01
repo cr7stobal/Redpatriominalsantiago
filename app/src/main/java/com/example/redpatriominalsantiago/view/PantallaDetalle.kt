@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.redpatriominalsantiago.model.MiRuta
+import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.model.eventosEjemplo
 import com.example.redpatriominalsantiago.model.lugaresEjemplo
 import com.example.redpatriominalsantiago.navigation.Routes
@@ -124,22 +125,25 @@ fun PantallaDetalle(navController: NavController, id: Int) {
             ) {
                 Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = null, tint = Burdeo)
             }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(12.dp)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .clickable { alternarRuta() }
-            ) {
-                Icon(
-                    imageVector = if (enRuta) Icons.Filled.Check else Icons.Filled.Add,
-                    contentDescription = null,
-                    tint = Burdeo
-                )
+            // CAMBIO: el colegio no arma rutas, no ve el boton +
+            if (Sesion.tipo != Sesion.COLEGIO) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(12.dp)
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .clickable { alternarRuta() }
+                ) {
+                    Icon(
+                        imageVector = if (enRuta) Icons.Filled.Check else Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = Burdeo
+                    )
+                }
             }
         }
 
@@ -209,18 +213,21 @@ fun PantallaDetalle(navController: NavController, id: Int) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Cómo llegar")
                 }
-                Button(
-                    onClick = { alternarRuta() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Crema, contentColor = Burdeo),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = if (enRuta) Icons.Filled.Check else Icons.Filled.Route,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (enRuta) "Quitar de ruta" else "Agregar a ruta")
+                // CAMBIO: el colegio no arma rutas, no ve el boton Agregar a ruta
+                if (Sesion.tipo != Sesion.COLEGIO) {
+                    Button(
+                        onClick = { alternarRuta() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Crema, contentColor = Burdeo),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = if (enRuta) Icons.Filled.Check else Icons.Filled.Route,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(if (enRuta) "Quitar de ruta" else "Agregar a ruta")
+                    }
                 }
             }
 

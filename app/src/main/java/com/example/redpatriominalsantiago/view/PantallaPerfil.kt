@@ -44,9 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.redpatriominalsantiago.model.Guia
+import com.example.redpatriominalsantiago.model.GuiasVoluntarios
 import com.example.redpatriominalsantiago.model.MiRuta
 import com.example.redpatriominalsantiago.model.RutasGuardadas
+import com.example.redpatriominalsantiago.model.SalidasAgendadas
 import com.example.redpatriominalsantiago.model.Sesion
+import com.example.redpatriominalsantiago.model.SolicitudesVisita
 import com.example.redpatriominalsantiago.model.guiasEjemplo
 import com.example.redpatriominalsantiago.model.minutosRuta
 import com.example.redpatriominalsantiago.model.textoTiempo
@@ -90,11 +93,13 @@ fun PantallaPerfil(navController: NavController) {
 
     // Borra La Sesion Y Vuelve Al Comienzo
     val cerrarSesion = {
+        // CAMBIO: guarda la pantalla de inicio antes de borrar la sesion, el encargado parte en el Panel
+        val inicio = if (Sesion.tipo == Sesion.ENCARGADO) Routes.PANEL else Routes.MAPA
         Sesion.cerrar(context)
         MiRuta.lugares.clear()
         println("CR7: Sesion cerrada")
         navController.navigate(Routes.PRESENTACION) {
-            popUpTo(Routes.MAPA) { inclusive = true }
+            popUpTo(inicio) { inclusive = true }
         }
     }
 
@@ -133,10 +138,39 @@ fun PantallaPerfil(navController: NavController) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
-            // Resumen De Rutas
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DatoCard("${RutasGuardadas.rutas.size}", "rutas guardadas", Modifier.weight(1f))
-                DatoCard("${MiRuta.lugares.size}", "en tu próxima ruta", Modifier.weight(1f))
+            // CAMBIO: cada tipo de usuario ve su propio resumen
+            if (Sesion.tipo == Sesion.COLEGIO) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DatoCard(
+                        "${SalidasAgendadas.salidas.count { it.estado != "Realizada" }}",
+                        "salidas próximas",
+                        Modifier.weight(1f)
+                    )
+                    DatoCard(
+                        "${SalidasAgendadas.salidas.count { it.estado == "Realizada" }}",
+                        "salidas realizadas",
+                        Modifier.weight(1f)
+                    )
+                }
+            } else if (Sesion.tipo == Sesion.ENCARGADO) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DatoCard(
+                        "${SolicitudesVisita.solicitudes.count { it.estado == "Pendiente" }}",
+                        "solicitudes pendientes",
+                        Modifier.weight(1f)
+                    )
+                    DatoCard(
+                        "${GuiasVoluntarios.guias.count { it.estado == "Disponible" }}",
+                        "guías disponibles",
+                        Modifier.weight(1f)
+                    )
+                }
+            } else {
+                // Resumen De Rutas
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DatoCard("${RutasGuardadas.rutas.size}", "rutas guardadas", Modifier.weight(1f))
+                    DatoCard("${MiRuta.lugares.size}", "en tu próxima ruta", Modifier.weight(1f))
+                }
             }
 
             // lector de qr de guias
@@ -199,37 +233,40 @@ fun PantallaPerfil(navController: NavController) {
                 }
             }
 
-            // HISTORIAL DE RUTAS
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(text = "Historial de rutas", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            if (RutasGuardadas.rutas.isEmpty()) {
-                Text(text = "Aún no tienes rutas guardadas", color = Color.Gray)
-            }
-            RutasGuardadas.rutas.forEach { ruta ->
-                val n = ruta.paradas.size
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White)
-                        .clickable {
-                            println("CR7: Ruta del historial presionada: ${ruta.nombre}")
-                            navController.navigate(Routes.rutaDe(ruta.id))
+            // CAMBIO: solo el turista ve el historial de rutas, colegio y encargado no las editan
+            if (Sesion.esTurista()) {
+                // HISTORIAL DE RUTAS
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = "Historial de rutas", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                if (RutasGuardadas.rutas.isEmpty()) {
+                    Text(text = "Aún no tienes rutas guardadas", color = Color.Gray)
+                }
+                RutasGuardadas.rutas.forEach { ruta ->
+                    val n = ruta.paradas.size
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.White)
+                            .clickable {
+                                println("CR7: Ruta del historial presionada: ${ruta.nombre}")
+                                navController.navigate(Routes.rutaDe(ruta.id))
+                            }
+                            .padding(12.dp)
+                    ) {
+                        Icon(imageVector = Icons.Filled.Route, contentDescription = null, tint = Burdeo)
+                        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                            Text(text = ruta.nombre, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "$n paradas · ${textoTiempo(minutosRuta(n))}",
+                                fontSize = 13.sp,
+                                color = Color.Gray
+                            )
                         }
-                        .padding(12.dp)
-                ) {
-                    Icon(imageVector = Icons.Filled.Route, contentDescription = null, tint = Burdeo)
-                    Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(text = ruta.nombre, fontWeight = FontWeight.Bold)
-                        Text(
-                            text = "$n paradas · ${textoTiempo(minutosRuta(n))}",
-                            fontSize = 13.sp,
-                            color = Color.Gray
-                        )
+                        Icon(imageVector = Icons.Filled.KeyboardArrowRight, contentDescription = null)
                     }
-                    Icon(imageVector = Icons.Filled.KeyboardArrowRight, contentDescription = null)
                 }
             }
 

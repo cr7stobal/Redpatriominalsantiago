@@ -31,6 +31,16 @@ class IniciarSesionViewModel(application: Application): AndroidViewModel(applica
     init {
         val usuarioDao = AppDatabase.getDataBase(application).usuarioDao()
         repository = UsuarioRepository(usuarioDao)
+
+        // CAMBIO: crea el usuario ficticio del encargado de templo si todavia no existe
+        viewModelScope.launch {
+            if (repository.usuarioPorMail(Sesion.MAIL_ENCARGADO) == null) {
+                repository.usuarioAlmacenar(
+                    Usuario(0, "Encargado Santa Clara", Sesion.MAIL_ENCARGADO, Sesion.PASS_ENCARGADO)
+                )
+                println("CR7: Usuario ficticio del encargado creado")
+            }
+        }
     }
 
     fun cambiarMail(nuevoMail: String) {

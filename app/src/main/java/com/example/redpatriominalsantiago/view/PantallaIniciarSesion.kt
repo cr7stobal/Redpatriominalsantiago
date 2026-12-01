@@ -1,6 +1,6 @@
 package com.example.redpatriominalsantiago.view
 
-
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.Navigation
+import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.navigation.Routes
 import com.example.redpatriominalsantiago.ui.theme.Burdeo
 import com.example.redpatriominalsantiago.viewmodel.IniciarSesionViewModel
@@ -67,6 +69,9 @@ fun PantallaIniciarSesion(
     iniciarSesionViewModel: IniciarSesionViewModel = viewModel(),
     navController: NavController
 ) {
+    // contexto para poder mostrar los mensajes de bloqueo
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,8 +233,27 @@ fun PantallaIniciarSesion(
             )
             Button(
                 onClick = {
-                    iniciarSesionViewModel.textoVisible = false
-                    iniciarSesionViewModel.login { navController.navigate(Routes.GPS) }
+                    // CAMBIO: solo el correo del encargado puede entrar como encargado
+                    if (selectButton.value.nombre == Sesion.ENCARGADO &&
+                        iniciarSesionViewModel.mail != Sesion.MAIL_ENCARGADO
+                    ) {
+                        Toast.makeText(context, "Ese correo no es de un encargado de templo", Toast.LENGTH_SHORT).show()
+                        println("CR7: Ingreso bloqueado, el correo no es de encargado")
+                    } else {
+                        // guarda el tipo elegido en las tarjetas
+                        Sesion.tipo = selectButton.value.nombre
+                        iniciarSesionViewModel.textoVisible = false
+                        iniciarSesionViewModel.login {
+                            // CAMBIO: el encargado entra directo a su panel sin pasar por el GPS
+                            if (Sesion.tipo == Sesion.ENCARGADO) {
+                                navController.navigate(Routes.PANEL) {
+                                    popUpTo(Routes.PRESENTACION) { inclusive = true }
+                                }
+                            } else {
+                                navController.navigate(Routes.GPS)
+                            }
+                        }
+                    }
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Burdeo,
@@ -242,7 +266,14 @@ fun PantallaIniciarSesion(
             TextButton(
                 onClick = {
                     println("CR7: Boton Invitado presionado...")
-                    navController.navigate(Routes.GPS)
+                    // CAMBIO: colegio y encargado no pueden entrar como invitado
+                    if (selectButton.value.nombre == Sesion.COLEGIO || selectButton.value.nombre == Sesion.ENCARGADO) {
+                        Toast.makeText(context, "Este tipo de usuario debe iniciar sesión", Toast.LENGTH_SHORT).show()
+                        println("CR7: Invitado bloqueado, este tipo de usuario debe iniciar sesion")
+                    } else {
+                        Sesion.tipo = selectButton.value.nombre
+                        navController.navigate(Routes.GPS)
+                    }
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
