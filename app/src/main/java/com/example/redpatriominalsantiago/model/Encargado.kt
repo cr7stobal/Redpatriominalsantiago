@@ -5,11 +5,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-object MiRecinto {
-    var estado by mutableStateOf("Abierto")
-}
+// CAMBIO: el estado del recinto ahora esta en Lugar.estado y se guarda en el backend
 
-// texto del aviso en tiempo real que se ve en la agenda
+// texto del aviso en tiempo real que se ve en la agenda (se carga del backend)
 object AvisoRed {
     var texto by mutableStateOf("Capilla San Rafael abrirá hoy en horario especial de 15:00 a 17:00.")
 }

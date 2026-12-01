@@ -55,7 +55,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.redpatriominalsantiago.model.MiRecinto
+import com.example.redpatriominalsantiago.model.Lugar
+import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.model.SolicitudesVisita
 import com.example.redpatriominalsantiago.model.lugaresEjemplo
 import com.example.redpatriominalsantiago.navigation.Routes
@@ -69,8 +70,8 @@ import com.example.redpatriominalsantiago.ui.theme.RosaSeleccion
 @Composable
 fun PantallaPanel(navController: NavController) {
     val context = LocalContext.current
-    // el recinto del encargado es la primera parroquia
-    val recinto = lugaresEjemplo[0]
+    // CAMBIO: el recinto del encargado viene del backend al iniciar sesion (Sesion.lugarId)
+    val recinto = lugaresEjemplo.find { it.id == Sesion.lugarId } ?: lugaresEjemplo[0]
     var mostrarHorarios by remember { mutableStateOf(false) }
     val pendientes = SolicitudesVisita.solicitudes.filter { it.estado == "Pendiente" }
 
@@ -124,9 +125,9 @@ fun PantallaPanel(navController: NavController) {
             Text(text = "Visible en toda la red", fontSize = 12.sp, color = Color.Gray)
             Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EstadoRecinto("Abierto", Icons.Filled.Check, Modifier.weight(1f))
-                EstadoRecinto("Cerrado", Icons.Filled.Lock, Modifier.weight(1f))
-                EstadoRecinto("En celebración", Icons.Filled.MusicNote, Modifier.weight(1f))
+                EstadoRecinto(recinto, "Abierto", Icons.Filled.Check, Modifier.weight(1f))
+                EstadoRecinto(recinto, "Cerrado", Icons.Filled.Lock, Modifier.weight(1f))
+                EstadoRecinto(recinto, "En celebración", Icons.Filled.MusicNote, Modifier.weight(1f))
             }
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -275,8 +276,8 @@ fun PantallaPanel(navController: NavController) {
 
 // OPCION PARA ELEGIR EL ESTADO DEL RECINTO
 @Composable
-private fun EstadoRecinto(texto: String, icono: ImageVector, modifier: Modifier) {
-    val elegido = MiRecinto.estado == texto
+private fun EstadoRecinto(recinto: Lugar, texto: String, icono: ImageVector, modifier: Modifier) {
+    val elegido = recinto.estado == texto
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -289,7 +290,8 @@ private fun EstadoRecinto(texto: String, icono: ImageVector, modifier: Modifier)
             )
             .clickable {
                 println("CR7: Estado del recinto cambiado a: $texto")
-                MiRecinto.estado = texto
+                // CAMBIO: se ve al tiro y se guarda en el backend
+                DatosRepository.cambiarEstadoRecinto(recinto.id, texto)
             }
             .padding(vertical = 12.dp)
     ) {

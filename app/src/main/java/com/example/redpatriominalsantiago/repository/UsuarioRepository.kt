@@ -48,8 +48,8 @@ class UsuarioRepository(
     }
 
     // REGISTRO EN EL BACKEND: 201 creado, 409 correo repetido, 400 datos invalidos
-    suspend fun registroRemoto(nombre: String, mail: String, pass: String): Response<UsuarioResponse> {
-        return api.registro(RegistroRequest(nombre, mail, pass))
+    suspend fun registroRemoto(nombre: String, mail: String, pass: String, rol: String): Response<UsuarioResponse> {
+        return api.registro(RegistroRequest(nombre, mail, pass, rol))
     }
 
     // GUARDA UNA COPIA DEL USUARIO EN ROOM PARA PODER ENTRAR SIN INTERNET

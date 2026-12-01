@@ -13,9 +13,11 @@ import com.example.redpatriominalsantiago.model.Solicitud
 
 data class LoginRequest(val mail: String, val pass: String)
 
-data class RegistroRequest(val nombre: String, val mail: String, val pass: String)
+// CAMBIO: rol es TURISTA o COLEGIO (los encargados no se registran solos)
+data class RegistroRequest(val nombre: String, val mail: String, val pass: String, val rol: String)
 
-data class UsuarioResponse(val id: Int, val nombre: String, val mail: String)
+// CAMBIO: el backend dice el rol del usuario y, si es encargado, el id de su recinto
+data class UsuarioResponse(val id: Int, val nombre: String, val mail: String, val rol: String?, val lugarId: Int?)
 
 data class LugarResponse(
     val id: Int,
@@ -23,6 +25,7 @@ data class LugarResponse(
     val comuna: String,
     val direccion: String?,
     val abierto: Boolean,
+    val estado: String?,
     val resumenHorario: String?,
     val historia: String?,
     val anio: String?,
@@ -104,6 +107,14 @@ data class SolicitudResponse(
 
 data class EstadoRequest(val estado: String)
 
+// CAMBIO: estado del recinto que elige el encargado (Abierto, Cerrado o En celebración)
+data class EstadoLugarRequest(val estado: String)
+
+// CAMBIO: aviso en tiempo real que se ve arriba de la agenda
+data class AvisoRequest(val texto: String, val lugarId: Int)
+
+data class AvisoResponse(val id: Int, val texto: String, val lugar: String, val lugarId: Int, val fecha: String?)
+
 data class VoluntarioResponse(
     val id: Int,
     val codigo: String,
@@ -118,7 +129,8 @@ data class ApiError(val status: Int, val message: String?, val errors: List<Stri
 // CONVIERTE LO QUE LLEGA DEL BACKEND A LOS MODELOS QUE USAN LAS PANTALLAS
 fun LugarResponse.aModelo() = Lugar(
     id, nombre, comuna, direccion ?: "", abierto, resumenHorario ?: "", historia ?: "",
-    anio ?: "", estilo ?: "", horarios ?: emptyList(), guias ?: emptyList()
+    anio ?: "", estilo ?: "", horarios ?: emptyList(), guias ?: emptyList(),
+    estado ?: if (abierto) "Abierto" else "Cerrado"
 )
 
 fun EventoResponse.aModelo() = Evento(fecha, dia ?: "", mes ?: "", titulo, lugar, hora ?: "", distancia ?: "")

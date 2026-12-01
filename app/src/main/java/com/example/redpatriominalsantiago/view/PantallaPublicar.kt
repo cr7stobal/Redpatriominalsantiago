@@ -52,8 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.redpatriominalsantiago.model.AvisoRed
 import com.example.redpatriominalsantiago.model.Evento
+import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.model.eventosEjemplo
 import com.example.redpatriominalsantiago.model.lugaresEjemplo
 import com.example.redpatriominalsantiago.ui.theme.BeigeIcono
@@ -71,7 +71,8 @@ private val actividadesAviso = listOf("Apertura especial", "Cambio de horario", 
 @Composable
 fun PantallaPublicar(navController: NavController, tipoInicial: Int) {
     val context = LocalContext.current
-    val recinto = lugaresEjemplo[0]
+    // CAMBIO: el recinto del encargado que inicio sesion
+    val recinto = lugaresEjemplo.find { it.id == Sesion.lugarId } ?: lugaresEjemplo[0]
 
     var tipo by remember { mutableStateOf(tipoInicial) }
     var actividad by remember {
@@ -108,8 +109,10 @@ fun PantallaPublicar(navController: NavController, tipoInicial: Int) {
                 )
             } else {
                 // el aviso aparece arriba de la agenda
-                AvisoRed.texto = if (descripcion.isBlank()) "${recinto.nombre}: $titulo"
+                // CAMBIO: tambien se guarda en el backend
+                val texto = if (descripcion.isBlank()) "${recinto.nombre}: $titulo"
                 else "${recinto.nombre}: $titulo. $descripcion"
+                DatosRepository.publicarAviso(texto, recinto.id)
             }
             Toast.makeText(context, "Publicado en el mapa", Toast.LENGTH_SHORT).show()
             println("CR7: Publicado (notificar: $notificar): $titulo")

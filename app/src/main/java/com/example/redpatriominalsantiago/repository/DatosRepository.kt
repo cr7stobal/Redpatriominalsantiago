@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import com.example.redpatriominalsantiago.model.AvisoRed
 import com.example.redpatriominalsantiago.model.Evento
 import com.example.redpatriominalsantiago.model.GuiasVoluntarios
 import com.example.redpatriominalsantiago.model.RutasGuardadas
@@ -13,6 +14,8 @@ import com.example.redpatriominalsantiago.model.eventosEjemplo
 import com.example.redpatriominalsantiago.model.guiasEjemplo
 import com.example.redpatriominalsantiago.model.lugaresEjemplo
 import com.example.redpatriominalsantiago.remote.ApiService
+import com.example.redpatriominalsantiago.remote.AvisoRequest
+import com.example.redpatriominalsantiago.remote.EstadoLugarRequest
 import com.example.redpatriominalsantiago.remote.EstadoRequest
 import com.example.redpatriominalsantiago.remote.EventoRequest
 import com.example.redpatriominalsantiago.remote.RetrofitClient
@@ -50,6 +53,8 @@ object DatosRepository {
             reemplazar(SalidasAgendadas.salidas, api.salidas().map { it.aModelo() })
             reemplazar(SolicitudesVisita.solicitudes, api.solicitudes().map { it.aModelo() })
             reemplazar(GuiasVoluntarios.guias, api.voluntarios().map { it.aModelo() })
+            // CAMBIO: el aviso en tiempo real es el mas reciente del backend
+            api.avisos().firstOrNull()?.let { AvisoRed.texto = it.texto }
             conectado = true
             println("CR7: Datos cargados desde el backend")
         } catch (e: CancellationException) {
@@ -109,6 +114,27 @@ object DatosRepository {
         enviar("asignar guia") {
             api.asignarGuia(idGuia, idSolicitud)
             reemplazar(GuiasVoluntarios.guias, api.voluntarios().map { it.aModelo() })
+        }
+    }
+
+    // CAMBIO: EL ENCARGADO CAMBIA EL ESTADO DE SU RECINTO (Abierto, Cerrado o En celebración)
+    fun cambiarEstadoRecinto(lugarId: Int, estado: String) {
+        val posicion = lugaresEjemplo.indexOfFirst { it.id == lugarId }
+        if (posicion != -1) {
+            lugaresEjemplo[posicion] = lugaresEjemplo[posicion].copy(abierto = estado != "Cerrado", estado = estado)
+        }
+        enviar("cambiar estado del recinto") {
+            api.cambiarEstadoLugar(lugarId, EstadoLugarRequest(estado))
+            reemplazar(lugaresEjemplo, api.lugares().map { it.aModelo() })
+        }
+    }
+
+    // CAMBIO: EL ENCARGADO PUBLICA UN AVISO QUE SE VE ARRIBA DE LA AGENDA
+    fun publicarAviso(texto: String, lugarId: Int) {
+        AvisoRed.texto = texto
+        enviar("publicar aviso") {
+            api.crearAviso(AvisoRequest(texto, lugarId))
+            api.avisos().firstOrNull()?.let { AvisoRed.texto = it.texto }
         }
     }
 

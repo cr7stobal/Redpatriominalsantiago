@@ -13,7 +13,9 @@ data class Lugar(
     val anio: String,
     val estilo: String,
     val horarios: List<String>,
-    val guias: List<String>
+    val guias: List<String>,
+    // CAMBIO: Abierto, Cerrado o En celebración (si no se indica, sale de "abierto")
+    val estado: String = if (abierto) "Abierto" else "Cerrado"
 )
 
 // Lugares De Ejemplo Con Datos Ficticios

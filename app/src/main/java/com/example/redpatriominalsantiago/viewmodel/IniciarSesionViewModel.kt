@@ -53,10 +53,12 @@ class IniciarSesionViewModel(application: Application): AndroidViewModel(applica
 
     //val usuarioCorrecto = Usuario("admin@gmail.com", "123")
 
-    fun login(alTerminar: () -> Unit) {
+    // tipoElegido es la tarjeta que marco el usuario (Turista, Colegio o Encargado)
+    fun login(tipoElegido: String, alTerminar: () -> Unit) {
 
         if (mail == "" || pass == "") {
             println("CR7: No pude ingresar, faltan datos")
+            mensajeError = "Ingresa tu correo y contraseña"
             textoVisible = true
             return
         }
@@ -70,9 +72,19 @@ class IniciarSesionViewModel(application: Application): AndroidViewModel(applica
                 val respuesta = repository.loginRemoto(correo, pass)
                 val usuario = respuesta.body()
                 if (respuesta.isSuccessful && usuario != null) {
+                    // CAMBIO: el rol lo decide el backend, debe coincidir con la tarjeta elegida
+                    val tipoReal = Sesion.tipoDeRol(usuario.rol)
+                    if (tipoReal != tipoElegido) {
+                        mensajeError = "Esta cuenta es de tipo $tipoReal"
+                        textoVisible = true
+                        println("CR7: Login rechazado, la cuenta es $tipoReal y eligio $tipoElegido")
+                        return@launch
+                    }
+                    Sesion.tipo = tipoReal
+                    Sesion.lugarId = usuario.lugarId ?: 1
                     repository.guardarCopiaLocal(usuario.nombre, correo, pass)
                     entrar(usuario.nombre, alTerminar)
-                    println("CR7: Login OK en el backend")
+                    println("CR7: Login OK en el backend como $tipoReal")
                 } else {
                     mensajeError = "Credenciales incorrectas"
                     textoVisible = true
@@ -81,15 +93,22 @@ class IniciarSesionViewModel(application: Application): AndroidViewModel(applica
             } catch (e: Exception) {
                 // CAMBIO: si no hay conexion con el backend, intenta con la copia de Room
                 println("CR7: Sin conexion con el backend, uso Room: ${e.message}")
-                loginLocal(correo, alTerminar)
+                loginLocal(correo, tipoElegido, alTerminar)
             }
         }
     }
 
-    private suspend fun loginLocal(correo: String, alTerminar: () -> Unit) {
+    // sin backend no se conoce el rol, asi que se usa la tarjeta elegida
+    private suspend fun loginLocal(correo: String, tipoElegido: String, alTerminar: () -> Unit) {
+        if (tipoElegido == Sesion.ENCARGADO && correo != Sesion.MAIL_ENCARGADO) {
+            mensajeError = "Ese correo no es de un encargado de templo"
+            textoVisible = true
+            return
+        }
         try {
             val usuario = repository.usuarioLogin(correo, pass)
             if (usuario != null) {
+                Sesion.tipo = tipoElegido
                 entrar(usuario.nombre, alTerminar)
                 println("CR7: Login OK con Room (sin conexion)")
             } else {

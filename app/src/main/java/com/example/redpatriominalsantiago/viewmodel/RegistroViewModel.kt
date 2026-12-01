@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.redpatriominalsantiago.database.AppDatabase
+import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.model.Usuario
 import com.example.redpatriominalsantiago.repository.UsuarioRepository
 import kotlinx.coroutines.launch
@@ -38,6 +39,12 @@ class RegistroViewModel(application: Application): AndroidViewModel(application)
         pass2 = p2
     }
     fun usuarioAlmacenar(alTerminar: () -> Unit) {
+        // CAMBIO: los encargados de templo no se registran solos, los crea el arzobispado
+        if (Sesion.tipo == Sesion.ENCARGADO) {
+            mensaje = "Las cuentas de encargado las crea el arzobispado"
+            println("CR7: Registro bloqueado para encargado")
+            return
+        }
         // valida que el mail tenga @ y .
         if (!mail.contains("@") || !mail.contains(".")) {
             mensaje = "El correo debe tener @ y ."
@@ -64,7 +71,7 @@ class RegistroViewModel(application: Application): AndroidViewModel(application)
         viewModelScope.launch {
             try {
                 // CAMBIO: el usuario se crea en el backend y despues se guarda una copia en Room
-                val respuesta = repository.registroRemoto(nombre.trim(), correo, pass)
+                val respuesta = repository.registroRemoto(nombre.trim(), correo, pass, Sesion.rolDeTipo(Sesion.tipo))
                 if (respuesta.isSuccessful) {
                     repository.guardarCopiaLocal(nombre.trim(), correo, pass)
                     println("CR7: Usuario registrado en el backend y en Room")

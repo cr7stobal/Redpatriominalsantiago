@@ -205,6 +205,8 @@ fun PantallaIniciarSesion(
                 )
                 TextButton(
                     onClick = {
+                        // CAMBIO: el registro usa la tarjeta elegida como rol
+                        Sesion.tipo = selectButton.value.nombre
                         navController.navigate(Routes.REGISTER)
                     }
                 ) {
@@ -233,25 +235,16 @@ fun PantallaIniciarSesion(
             )
             Button(
                 onClick = {
-                    // CAMBIO: solo el correo del encargado puede entrar como encargado
-                    if (selectButton.value.nombre == Sesion.ENCARGADO &&
-                        iniciarSesionViewModel.mail != Sesion.MAIL_ENCARGADO
-                    ) {
-                        Toast.makeText(context, "Ese correo no es de un encargado de templo", Toast.LENGTH_SHORT).show()
-                        println("CR7: Ingreso bloqueado, el correo no es de encargado")
-                    } else {
-                        // guarda el tipo elegido en las tarjetas
-                        Sesion.tipo = selectButton.value.nombre
-                        iniciarSesionViewModel.textoVisible = false
-                        iniciarSesionViewModel.login {
-                            // CAMBIO: el encargado entra directo a su panel sin pasar por el GPS
-                            if (Sesion.tipo == Sesion.ENCARGADO) {
-                                navController.navigate(Routes.PANEL) {
-                                    popUpTo(Routes.PRESENTACION) { inclusive = true }
-                                }
-                            } else {
-                                navController.navigate(Routes.GPS)
+                    // CAMBIO: el rol lo confirma el backend dentro de login()
+                    iniciarSesionViewModel.textoVisible = false
+                    iniciarSesionViewModel.login(selectButton.value.nombre) {
+                        // CAMBIO: el encargado entra directo a su panel sin pasar por el GPS
+                        if (Sesion.tipo == Sesion.ENCARGADO) {
+                            navController.navigate(Routes.PANEL) {
+                                popUpTo(Routes.PRESENTACION) { inclusive = true }
                             }
+                        } else {
+                            navController.navigate(Routes.GPS)
                         }
                     }
                 },

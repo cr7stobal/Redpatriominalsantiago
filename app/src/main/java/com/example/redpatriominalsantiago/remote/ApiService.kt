@@ -22,6 +22,17 @@ interface ApiService {
     @GET("lugares")
     suspend fun lugares(): List<LugarResponse>
 
+    // CAMBIO: el encargado cambia el estado de su recinto
+    @PATCH("lugares/{id}/estado")
+    suspend fun cambiarEstadoLugar(@Path("id") id: Int, @Body datos: EstadoLugarRequest): LugarResponse
+
+    // CAMBIO: avisos en tiempo real (el primero es el mas reciente)
+    @GET("avisos")
+    suspend fun avisos(): List<AvisoResponse>
+
+    @POST("avisos")
+    suspend fun crearAviso(@Body datos: AvisoRequest): AvisoResponse
+
     @GET("eventos")
     suspend fun eventos(): List<EventoResponse>
 

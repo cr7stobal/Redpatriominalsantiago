@@ -171,7 +171,8 @@ fun PantallaDetalle(navController: NavController, id: Int) {
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = if (lugar.abierto) "Abierto" else "Cerrado",
+                        // CAMBIO: muestra el estado que eligio el encargado (Abierto, Cerrado o En celebración)
+                        text = lugar.estado,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (lugar.abierto) Color(0xFF2E7D32) else Color.DarkGray

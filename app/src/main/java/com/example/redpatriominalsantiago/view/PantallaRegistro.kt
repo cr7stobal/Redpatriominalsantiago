@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.redpatriominalsantiago.model.Sesion
 import com.example.redpatriominalsantiago.navigation.Routes
 import com.example.redpatriominalsantiago.ui.theme.Burdeo
 import com.example.redpatriominalsantiago.ui.theme.Crema
@@ -77,6 +78,12 @@ fun PantallaRegistro(
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = Burdeo
+        )
+        // CAMBIO: muestra con que tipo de cuenta se va a registrar (la tarjeta elegida antes)
+        Text(
+            "Cuenta de tipo: ${Sesion.tipo}",
+            fontSize = 14.sp,
+            color = Color.Gray
         )
         OutlinedTextField(
             value = registroViewModel.nombre,
