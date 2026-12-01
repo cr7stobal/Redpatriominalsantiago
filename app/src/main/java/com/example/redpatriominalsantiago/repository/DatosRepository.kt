@@ -99,6 +99,7 @@ object DatosRepository {
         SolicitudesVisita.cambiarEstado(id, estado)
         enviar("cambiar estado de solicitud") {
             api.cambiarEstado(id, EstadoRequest(estado))
+            reemplazar(SolicitudesVisita.solicitudes, api.solicitudes().map { it.aModelo() })
         }
     }
 
@@ -107,16 +108,19 @@ object DatosRepository {
         GuiasVoluntarios.asignar(idGuia, idSolicitud)
         enviar("asignar guia") {
             api.asignarGuia(idGuia, idSolicitud)
+            reemplazar(GuiasVoluntarios.guias, api.voluntarios().map { it.aModelo() })
         }
     }
 
     // ENVIA UN CAMBIO AL BACKEND SIN BLOQUEAR LA PANTALLA
     private fun enviar(accion: String, peticion: suspend () -> Unit) {
-        if (!conectado) {
-            println("CR7: Sin conexion, '$accion' quedo solo en el telefono")
-            return
-        }
         scope.launch {
+            // CAMBIO: si al abrir la app no habia backend, vuelve a intentar conectarse antes de enviar
+            if (!conectado) cargarTodo()
+            if (!conectado) {
+                println("CR7: Sin conexion, '$accion' quedo solo en el telefono")
+                return@launch
+            }
             try {
                 peticion()
                 println("CR7: '$accion' enviado al backend")

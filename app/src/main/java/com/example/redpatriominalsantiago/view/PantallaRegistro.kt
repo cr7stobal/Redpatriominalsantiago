@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -89,7 +90,7 @@ fun PantallaRegistro(
             value = registroViewModel.mail,
             onValueChange = {registroViewModel.cambiarMail(it)},
             label = {
-                Text("Corre electronico")
+                Text("Correo electronico")
             },
             modifier = Modifier.fillMaxWidth()
         )
@@ -99,6 +100,8 @@ fun PantallaRegistro(
             label = {
                 Text("Contrasena")
             },
+            // CAMBIO: oculta la contraseña con puntos, igual que en el login
+            visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
@@ -107,6 +110,7 @@ fun PantallaRegistro(
             label = {
                 Text("Confirmar contrasena")
             },
+            visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
         if (registroViewModel.mensaje != "") {

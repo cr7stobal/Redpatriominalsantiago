@@ -58,6 +58,7 @@ import com.example.redpatriominalsantiago.ui.theme.Burdeo
 import com.example.redpatriominalsantiago.ui.theme.Crema
 import com.example.redpatriominalsantiago.ui.theme.Dorado
 import com.example.redpatriominalsantiago.ui.theme.Fondo
+import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 @Composable
@@ -86,8 +87,14 @@ fun PantallaPerfil(navController: NavController) {
             }
             .addOnCanceledListener { println("CR7: Escaneo de QR cancelado") }
             .addOnFailureListener { e ->
-                mensajeQr = "No se pudo abrir el escáner"
-                println("CR7: Error al escanear QR: ${e.message}")
+                val codigo = (e as? MlKitException)?.errorCode
+                println("CR7: Error al escanear QR: ${e.message} (codigo $codigo)")
+                // CAMBIO: al salir con el boton Atras ML Kit avisa un error (codigo 13), no una cancelacion
+                mensajeQr = if (codigo == MlKitException.CODE_SCANNER_UNAVAILABLE) {
+                    "El lector QR se está instalando, intenta en unos segundos"
+                } else {
+                    "No se leyó ningún código, intenta de nuevo"
+                }
             }
     }
 
